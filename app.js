@@ -2,6 +2,21 @@ const storageKey = 'harbor-lane-tasks';
 const ownerOptionsStorageKey = 'harbor-lane-owner-options';
 const projectGroupsStorageKey = 'harbor-lane-project-groups';
 const themeIntervalKey = 'harbor-lane-theme-interval-seconds';
+const starterOwnerMigrations = {
+  'starter-task-venue-check': { from: 'Sample Team Member', to: 'Leo' },
+  'starter-task-supplies': { from: 'Sample Coordinator', to: 'Maya' },
+  'starter-task-seating': { from: 'Sample Coordinator', to: 'Maya' },
+  'starter-task-signs': { from: 'Sample Designer', to: 'Jordan' },
+  'starter-task-schedule': { from: 'Sample Team Member', to: 'Leo' },
+  'starter-task-sponsor': { from: 'Sample Coordinator', to: 'Maya' },
+  'starter-task-photos': { from: 'Sample Designer', to: 'Jordan' },
+  'starter-task-follow-up': { from: 'Sample Team Member', to: 'Leo' }
+};
+const legacySampleOwnerNames = {
+  'Sample Team Member': 'Leo',
+  'Sample Coordinator': 'Maya',
+  'Sample Designer': 'Jordan'
+};
 const taskStatuses = ['To do', 'In progress', 'Done'];
 const legacyTaskStatuses = {
   'Not Started': 'To do',
@@ -40,8 +55,13 @@ const clearFilters = document.getElementById('clear-filters');
 const ownerOptionsList = document.getElementById('owner-options');
 const projectOptionsList = document.getElementById('project-options');
 const teamProgressItems = document.getElementById('team-progress-items');
+const congratulationsOverlay = document.getElementById('congratulations-overlay');
+const congratulationsTask = document.getElementById('congratulations-task');
+const closeCongratulations = document.getElementById('close-congratulations');
 let editingTaskId = null;
-let currentRole = currentRoleSelect.value;
+let currentRole = currentRoleSelect.selectedOptions[0].dataset.role;
+let currentPerson = currentRoleSelect.selectedOptions[0].dataset.person;
+let currentRoleValue = currentRoleSelect.value;
 let themeIndex = 0;
 let themeInterval = defaultThemeInterval;
 let themeTimer;
@@ -163,12 +183,34 @@ function dateAfterDays(days) {
   ].join('-');
 }
 
+function showCongratulations(taskTitle) {
+  congratulationsTask.textContent = 'You completed: ' + taskTitle;
+  congratulationsOverlay.hidden = false;
+  closeCongratulations.focus();
+}
+
+function hideCongratulations() {
+  congratulationsOverlay.hidden = true;
+}
+
+closeCongratulations.addEventListener('click', hideCongratulations);
+congratulationsOverlay.addEventListener('click', function (event) {
+  if (event.target === congratulationsOverlay) {
+    hideCongratulations();
+  }
+});
+document.addEventListener('keydown', function (event) {
+  if (event.key === 'Escape' && !congratulationsOverlay.hidden) {
+    hideCongratulations();
+  }
+});
+
 function createStarterTasks() {
   return [
     {
       id: 'starter-task-venue-check',
       title: 'Review sample event checklist',
-      owner: 'Sample Team Member',
+      owner: 'Leo',
       project: 'Harbor Lane Demo Event',
       dueDate: dateAfterDays(7),
       status: 'To do',
@@ -179,7 +221,7 @@ function createStarterTasks() {
     {
       id: 'starter-task-supplies',
       title: 'Prepare sample welcome table',
-      owner: 'Sample Coordinator',
+      owner: 'Maya',
       project: 'Harbor Lane Demo Event',
       dueDate: dateAfterDays(10),
       status: 'In progress',
@@ -190,7 +232,7 @@ function createStarterTasks() {
     {
       id: 'starter-task-seating',
       title: 'Create sample seating plan',
-      owner: 'Sample Coordinator',
+      owner: 'Maya',
       project: 'Harbor Lane Demo Event',
       dueDate: dateAfterDays(5),
       status: 'To do',
@@ -201,7 +243,7 @@ function createStarterTasks() {
     {
       id: 'starter-task-signs',
       title: 'Design sample event signs',
-      owner: 'Sample Designer',
+      owner: 'Jordan',
       project: 'Harbor Lane Demo Event',
       dueDate: dateAfterDays(8),
       status: 'In progress',
@@ -212,7 +254,7 @@ function createStarterTasks() {
     {
       id: 'starter-task-schedule',
       title: 'Confirm sample session schedule',
-      owner: 'Sample Team Member',
+      owner: 'Leo',
       project: 'Summer Studio Meetup',
       dueDate: dateAfterDays(12),
       status: 'To do',
@@ -223,7 +265,7 @@ function createStarterTasks() {
     {
       id: 'starter-task-sponsor',
       title: 'Prepare sample sponsor packet',
-      owner: 'Sample Coordinator',
+      owner: 'Maya',
       project: 'Summer Studio Meetup',
       dueDate: dateAfterDays(14),
       status: 'In progress',
@@ -234,7 +276,7 @@ function createStarterTasks() {
     {
       id: 'starter-task-photos',
       title: 'Photograph sample table display',
-      owner: 'Sample Designer',
+      owner: 'Jordan',
       project: 'Harbor Lane Demo Event',
       dueDate: dateAfterDays(3),
       status: 'Done',
@@ -245,7 +287,7 @@ function createStarterTasks() {
     {
       id: 'starter-task-follow-up',
       title: 'Send sample follow-up message',
-      owner: 'Sample Team Member',
+      owner: 'Leo',
       project: 'Summer Studio Meetup',
       dueDate: dateAfterDays(15),
       status: 'To do',
@@ -290,6 +332,33 @@ function loadOptionList(key, taskValues, label) {
   return mergedOptions;
 }
 
+function migrateStarterOwnerNames(tasks) {
+  let changed = false;
+  const migratedTasks = tasks.map(function (task) {
+    const migration = starterOwnerMigrations[task.id];
+    if (!migration || task.owner !== migration.from) {
+      return task;
+    }
+    changed = true;
+    return Object.assign({}, task, { owner: migration.to });
+  });
+  return { tasks: migratedTasks, changed: changed };
+}
+
+function migrateStarterOwnerOptions(options, tasks) {
+  return uniqueOptions(options.map(function (option) {
+    const replacement = legacySampleOwnerNames[option];
+    if (!replacement) {
+      return option;
+    }
+    const usedByOtherTask = tasks.some(function (task) {
+      return !starterOwnerMigrations[task.id] &&
+        task.owner.trim().toLowerCase() === option.toLowerCase();
+    });
+    return usedByOtherTask ? option : replacement;
+  }));
+}
+
 function loadTasks() {
   const savedTasks = localStorage.getItem(storageKey);
   let loadedTasks;
@@ -317,11 +386,19 @@ function loadTasks() {
     }
   }
 
-  ownerOptions = loadOptionList(
+  const ownerMigration = migrateStarterOwnerNames(loadedTasks);
+  loadedTasks = ownerMigration.tasks;
+  shouldSaveTasks = shouldSaveTasks || ownerMigration.changed;
+
+  const loadedOwnerOptions = loadOptionList(
     ownerOptionsStorageKey,
     loadedTasks.map(function (task) { return task.owner; }),
     'owner'
   );
+  ownerOptions = migrateStarterOwnerOptions(loadedOwnerOptions, loadedTasks);
+  if (JSON.stringify(ownerOptions) !== JSON.stringify(loadedOwnerOptions)) {
+    localStorage.setItem(ownerOptionsStorageKey, JSON.stringify(ownerOptions));
+  }
   projectGroups = loadOptionList(
     projectGroupsStorageKey,
     loadedTasks.map(function (task) { return task.project; }),
@@ -387,12 +464,12 @@ function updateFilterOptions(select, values, allLabel) {
   }
 }
 
-function isAssignedToLeo(task) {
-  return task.owner.trim().toLowerCase() === 'leo';
+function isAssignedToCurrentTeamMember(task) {
+  return task.owner.trim().toLowerCase() === currentPerson.toLowerCase();
 }
 
 function canManageTask(task) {
-  return currentRole !== 'Team Member' || isAssignedToLeo(task);
+  return currentRole !== 'Team Member' || isAssignedToCurrentTeamMember(task);
 }
 
 function canCreateTasks() {
@@ -421,7 +498,7 @@ function updateTaskFormAccess() {
   const selectedTask = Array.isArray(tasks)
     ? tasks.find(function (task) { return task.id === editingTaskId; })
     : null;
-  const canEditForm = !isTeamMember || (selectedTask && isAssignedToLeo(selectedTask));
+  const canEditForm = !isTeamMember || (selectedTask && isAssignedToCurrentTeamMember(selectedTask));
   taskHistory.hidden = !selectedTask;
   if (selectedTask) {
     renderHistory(editCommentsHistory, selectedTask.comments, 'No comments yet.');
@@ -520,12 +597,21 @@ function renderTasks(tasks) {
     const today = dateAfterDays(0);
     const nextSevenDays = dateAfterDays(7);
     const matchesDueDate = !selectedDueDate ||
-      (selectedDueDate === 'overdue' && task.status !== 'Done' && task.dueDate < today) ||
-      (selectedDueDate === 'today' && task.dueDate === today) ||
-      (selectedDueDate === 'next-seven' && task.dueDate >= today && task.dueDate <= nextSevenDays) ||
-      (selectedDueDate === 'later' && task.dueDate > nextSevenDays);
+      (selectedDueDate === 'past' && task.status !== 'Done' && task.dueDate < today) ||
+      (selectedDueDate === 'current' && task.dueDate >= today && task.dueDate <= nextSevenDays) ||
+      (selectedDueDate === 'forward' && task.dueDate > nextSevenDays);
     return matchesSearch && matchesOwner && matchesProject &&
       matchesStatus && matchesDueDate && matchesFlag;
+  });
+  visibleTasks.sort(function (left, right) {
+    const leftIsCurrentTeamMember = currentRole === 'Team Member' &&
+      isAssignedToCurrentTeamMember(left);
+    const rightIsCurrentTeamMember = currentRole === 'Team Member' &&
+      isAssignedToCurrentTeamMember(right);
+    if (leftIsCurrentTeamMember !== rightIsCurrentTeamMember) {
+      return leftIsCurrentTeamMember ? -1 : 1;
+    }
+    return left.owner.localeCompare(right.owner, undefined, { sensitivity: 'base' });
   });
   visibleTasks.forEach(function (task) {
     const row = document.createElement('tr');
@@ -583,7 +669,7 @@ function renderTasks(tasks) {
     } else {
       const assignmentNote = document.createElement('span');
       assignmentNote.className = 'feedback-hint';
-      assignmentNote.textContent = 'Not assigned to Leo';
+      assignmentNote.textContent = 'Not assigned to ' + currentPerson;
       flagCell.appendChild(assignmentNote);
     }
     row.appendChild(flagCell);
@@ -781,8 +867,8 @@ taskForm.addEventListener('submit', function (event) {
     statusLine.textContent = 'Unable to find the task being edited.';
     return;
   }
-  if (currentRole === 'Team Member' && (!currentTask || !isAssignedToLeo(currentTask))) {
-    statusLine.textContent = 'Leo can only rename tasks assigned to Leo.';
+  if (currentRole === 'Team Member' && (!currentTask || !isAssignedToCurrentTeamMember(currentTask))) {
+    statusLine.textContent = currentPerson + ' can only rename tasks assigned to ' + currentPerson + '.';
     return;
   }
   if (editingTaskId === null && !canCreateTasks()) {
@@ -838,6 +924,9 @@ taskForm.addEventListener('submit', function (event) {
     statusLine.textContent = wasEditing
       ? 'Task updated and saved in this browser.'
       : 'Task added and saved in this browser.';
+    if (wasEditing && currentTask.status !== 'Done' && taskFields.status === 'Done') {
+      showCongratulations(taskFields.title);
+    }
   } catch (error) {
     statusLine.textContent = 'Unable to save the task: ' + error.message;
   }
@@ -925,7 +1014,7 @@ tasksBody.addEventListener('submit', function (event) {
     return;
   }
   if (!canManageTask(currentTask)) {
-    statusLine.textContent = 'Leo can only comment on tasks assigned to Leo.';
+    statusLine.textContent = currentPerson + ' can only comment on tasks assigned to ' + currentPerson + '.';
     return;
   }
 
@@ -997,11 +1086,14 @@ cancelEdit.addEventListener('click', function () {
 
 currentRoleSelect.addEventListener('change', function () {
   if (!Array.isArray(tasks)) {
-    currentRoleSelect.value = currentRole;
+    currentRoleSelect.value = currentRoleValue;
     statusLine.textContent = 'Unable to change the demo role until tasks load.';
     return;
   }
-  currentRole = currentRoleSelect.value;
+  const selectedRoleOption = currentRoleSelect.selectedOptions[0];
+  currentRole = selectedRoleOption.dataset.role;
+  currentPerson = selectedRoleOption.dataset.person;
+  currentRoleValue = currentRoleSelect.value;
   if (editingTaskId !== null) {
     const editingTask = tasks.find(function (task) {
       return task.id === editingTaskId;
@@ -1012,12 +1104,7 @@ currentRoleSelect.addEventListener('change', function () {
   }
   updateTaskFormAccess();
   renderTasks(tasks);
-  const roleLabel = currentRole === 'Coordinator'
-    ? 'Priya (Coordinator)'
-    : currentRole === 'Team Member'
-      ? 'Leo (Team Member)'
-      : 'Manager';
-  statusLine.textContent = 'Demo role changed to ' + roleLabel + '.';
+  statusLine.textContent = 'Demo role changed to ' + selectedRoleOption.textContent + '.';
 });
 
 tasksBody.addEventListener('change', function (event) {
@@ -1031,7 +1118,7 @@ tasksBody.addEventListener('change', function (event) {
     }
     if (!canManageTask(currentTask)) {
       control.value = currentTask.status;
-      statusLine.textContent = 'Leo can only update tasks assigned to Leo.';
+      statusLine.textContent = currentPerson + ' can only update tasks assigned to ' + currentPerson + '.';
       return;
     }
 
@@ -1048,6 +1135,9 @@ tasksBody.addEventListener('change', function (event) {
       }
       renderTasks(tasks);
       statusLine.textContent = 'Task status updated and saved in this browser.';
+      if (currentTask.status !== 'Done' && control.value === 'Done') {
+        showCongratulations(currentTask.title);
+      }
     } catch (error) {
       control.value = currentTask.status;
       statusLine.textContent = 'Unable to save the task status: ' + error.message;
@@ -1072,7 +1162,7 @@ tasksBody.addEventListener('change', function (event) {
   }
   if (!canManageTask(currentTask)) {
     control.checked = currentTask.flagged;
-    statusLine.textContent = 'Leo can only flag tasks assigned to Leo.';
+    statusLine.textContent = currentPerson + ' can only flag tasks assigned to ' + currentPerson + '.';
     return;
   }
 

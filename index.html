@@ -15,9 +15,11 @@
     <div class="theme-settings">
       <label class="role-control" for="current-role">Demo role (not login)
         <select id="current-role">
-          <option value="Coordinator" selected>Priya (Coordinator)</option>
-          <option value="Team Member">Leo (Team Member)</option>
-          <option value="Manager">Manager</option>
+          <option value="coordinator-priya" data-role="Coordinator" data-person="Priya" selected>Priya (Coordinator)</option>
+          <option value="team-member-leo" data-role="Team Member" data-person="Leo">Leo (Team Member)</option>
+          <option value="team-member-maya" data-role="Team Member" data-person="Maya">Maya (Team Member)</option>
+          <option value="team-member-jordan" data-role="Team Member" data-person="Jordan">Jordan (Team Member)</option>
+          <option value="manager" data-role="Manager" data-person="Manager">Manager</option>
         </select>
       </label>
       <div>
@@ -105,13 +107,12 @@
             <option>Done</option>
           </select>
         </label>
-        <label for="due-date-filter">Due date
+        <label for="due-date-filter">Deadline view
           <select id="due-date-filter">
-            <option value="">Any date</option>
-            <option value="overdue">Overdue</option>
-            <option value="today">Due today</option>
-            <option value="next-seven">Next 7 days</option>
-            <option value="later">Later than 7 days</option>
+            <option value="">All deadlines</option>
+            <option value="past">Past: before today and not Done</option>
+            <option value="current">Current: today through 7 days</option>
+            <option value="forward">Forward: more than 7 days</option>
           </select>
         </label>
         <label for="flag-filter">Attention
@@ -148,6 +149,14 @@
       </div>
     </section>
   </main>
+  <div id="congratulations-overlay" class="congratulations-overlay" role="dialog" aria-modal="true" aria-labelledby="congratulations-heading" hidden>
+    <div class="congratulations-block">
+      <div class="congratulations-emoji" aria-hidden="true">🎉 ⭐ 🎊</div>
+      <h2 id="congratulations-heading">Congratulations!</h2>
+      <p id="congratulations-task"></p>
+      <button id="close-congratulations" type="button">Close celebration</button>
+    </div>
+  </div>
   <script src="app.js"></script>
 </body>
 </html>

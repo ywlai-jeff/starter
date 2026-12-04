@@ -147,13 +147,13 @@
     <section class="notice" aria-label="Board information">
       <p><strong>Source of truth:</strong> the Markdown files linked above. This static board is synchronized with their priorities and statuses.</p>
       <p>This board tracks project work only; it does not read or display tasks saved in the task tracker's browser storage.</p>
-      <p>Implementation and acceptance checks for the current MVP are complete. Filters and deadline views remain Planned.</p>
+      <p>Implementation and acceptance checks for the current MVP are complete. Deadline views and owner sorting are implemented.</p>
     </section>
 
     <section class="summary" aria-label="Ticket totals">
-      <div class="summary-card"><strong>5</strong><span>Planned, including optional backlog</span></div>
+      <div class="summary-card"><strong>2</strong><span>Planned, including optional backlog</span></div>
       <div class="summary-card"><strong>0</strong><span>In Progress</span></div>
-      <div class="summary-card"><strong>19</strong><span>Done</span></div>
+      <div class="summary-card"><strong>23</strong><span>Done</span></div>
       <div class="summary-card"><strong>0</strong><span>Blocked</span></div>
     </section>
 
@@ -161,26 +161,8 @@
       <section class="lane" aria-labelledby="planned-heading">
         <div class="lane-heading">
           <h2 id="planned-heading">Planned</h2>
-          <span class="lane-count">5</span>
+          <span class="lane-count">2</span>
         </div>
-        <article class="card">
-          <div class="card-meta"><span class="priority">P3</span><span class="status planned">Planned</span></div>
-          <h3>Filters</h3>
-          <p>Filter by owner, project, status, due date, and flag; combine filters with search.</p>
-          <a href="Reference-MD-Kit/task.md">Ticket details</a>
-        </article>
-        <article class="card">
-          <div class="card-meta"><span class="priority">P3</span><span class="status planned">Planned</span></div>
-          <h3>Deadline views</h3>
-          <p>Show past, current, and forward-looking deadlines. Agree on the date windows before implementation.</p>
-          <a href="Reference-MD-Kit/task.md">Ticket details</a>
-        </article>
-        <article class="card">
-          <div class="card-meta"><span class="priority optional">Optional</span><span class="status planned">Planned</span><span class="tag">Not scheduled</span></div>
-          <h3>Completion congratulations</h3>
-          <p>Nice-to-have from the PRD; not part of the committed P0-P4 tickets.</p>
-          <a href="Reference-MD-Kit/prd.md">PRD</a>
-        </article>
         <article class="card">
           <div class="card-meta"><span class="priority optional">Optional</span><span class="status planned">Planned</span><span class="tag">Not scheduled</span></div>
           <h3>Virtual cookie rewards</h3>
@@ -206,14 +188,14 @@
       <section class="lane" aria-labelledby="done-heading">
         <div class="lane-heading">
           <h2 id="done-heading">Done</h2>
-          <span class="lane-count">19</span>
+          <span class="lane-count">23</span>
         </div>
         <article class="card"><div class="card-meta"><span class="priority">P0</span><span class="status">Done</span></div><h3>Application foundation</h3><p>Single-page shell and browser local storage.</p></article>
         <article class="card"><div class="card-meta"><span class="priority">P0</span><span class="status">Done</span></div><h3>Task data model</h3><p>Store the required task fields, comments, flags, and feedback.</p></article>
         <article class="card"><div class="card-meta"><span class="priority">P0</span><span class="status">Done</span></div><h3>Project groups and fictional starter data</h3><p>Persist reusable Owner/Project options; preserve saved tasks and empty lists.</p></article>
         <article class="card"><div class="card-meta"><span class="priority">P0</span><span class="status">Done</span></div><h3>Status model update</h3><p>Use To do, In progress, and Done; migrate legacy statuses while preserving task data.</p></article>
         <article class="card"><div class="card-meta"><span class="priority">P1</span><span class="status">Done</span></div><h3>Create, edit, and delete tasks</h3><p>Priya and the Manager can manage all tasks; deletion requires confirmation.</p></article>
-        <article class="card"><div class="card-meta"><span class="priority">P1</span><span class="status">Done</span></div><h3>Role-aware task access</h3><p>Leo can rename/update assigned tasks only; roles are demo views, not authentication.</p></article>
+        <article class="card"><div class="card-meta"><span class="priority">P1</span><span class="status">Done</span></div><h3>Role-aware task access</h3><p>Leo, Maya, and Jordan can manage tasks assigned to the selected person only; roles are demo views, not authentication.</p></article>
         <article class="card"><div class="card-meta"><span class="priority">P1</span><span class="status">Done</span></div><h3>Task assignment</h3><p>Assign owners and project values.</p></article>
         <article class="card"><div class="card-meta"><span class="priority">P1</span><span class="status">Done</span></div><h3>Due dates</h3><p>Require a due date for each task.</p></article>
         <article class="card"><div class="card-meta"><span class="priority">P1</span><span class="status">Done</span></div><h3>Status and closure</h3><p>Update progress and mark completed tasks.</p></article>
@@ -221,11 +203,15 @@
         <article class="card"><div class="card-meta"><span class="priority">P2</span><span class="status">Done</span></div><h3>Attention flagging</h3><p>Let Coordinators and Team Members flag tasks for Managers.</p></article>
         <article class="card"><div class="card-meta"><span class="priority">P2</span><span class="status">Done</span></div><h3>Manager feedback</h3><p>Managers add feedback displayed above the blank composer and in the edit panel; Coordinators and Team Members can read it without edit controls.</p></article>
         <article class="card"><div class="card-meta"><span class="priority">P3</span><span class="status">Done</span></div><h3>Search</h3><p>Search by title, owner, project, due date, and status.</p></article>
+        <article class="card"><div class="card-meta"><span class="priority">P3</span><span class="status">Done</span></div><h3>Filters</h3><p>Filter by owner, project, status, due date, and flag; combine filters with search.</p><a href="Reference-MD-Kit/task.md">Ticket details</a></article>
+        <article class="card"><div class="card-meta"><span class="priority">P3</span><span class="status">Done</span></div><h3>Deadline views</h3><p>Past is before today excluding Done; Current is today through 7 calendar days; Forward is more than 7 calendar days ahead.</p><a href="Reference-MD-Kit/task.md">Ticket details</a></article>
         <article class="card"><div class="card-meta"><span class="priority">P3</span><span class="status">Done</span></div><h3>Team overview</h3><p>Show To do, In progress, and Done counts to every demo role.</p></article>
         <article class="card"><div class="card-meta"><span class="priority">P3</span><span class="status">Done</span></div><h3>Manager attention views</h3><p>Identify overdue tasks that are not Done and tasks flagged for attention.</p></article>
-        <article class="card"><div class="card-meta"><span class="priority">P4</span><span class="status">Done</span></div><h3>Acceptance verification</h3><p>Verify role permissions, team progress visibility, and Manager attention indicators.</p></article>
+        <article class="card"><div class="card-meta"><span class="priority">P3</span><span class="status">Done</span></div><h3>Owner-sorted task list</h3><p>Sort owners alphabetically and prioritize the selected Team Member's tasks.</p><a href="Reference-MD-Kit/task.md">Ticket details</a></article>
+        <article class="card"><div class="card-meta"><span class="priority">P4</span><span class="status">Done</span></div><h3>Acceptance verification</h3><p>Verify selected Team Members manage only their own tasks, every role sees team progress, and Managers see attention indicators.</p></article>
         <article class="card"><div class="card-meta"><span class="priority">P4</span><span class="status">Done</span></div><h3>Dashboard theme cycle</h3><p>Cycle Green, Blue, and Red themes with an adjustable local interval.</p></article>
         <article class="card"><div class="card-meta"><span class="priority">P4</span><span class="status">Done</span></div><h3>Responsive task list</h3><p>Expand the main container up to 1600px, align Comments and Manager feedback in a responsive mini-table, and keep row actions on one line.</p></article>
+        <article class="card"><div class="card-meta"><span class="priority optional">Optional</span><span class="status">Done</span></div><h3>Completion congratulations</h3><p>Show a large 70%-screen celebration with congratulations and emoji when a task changes to Done.</p><a href="Reference-MD-Kit/task.md">Ticket details</a></article>
         <article class="card"><div class="card-meta"><span class="priority ops">OPS</span><span class="status">Done</span></div><h3>Kanban dashboard and sync rule</h3><p>Maintain this static board alongside the Markdown roadmap and tickets.</p><a href="Reference-MD-Kit/agents.md">Agent sync rule</a></article>
       </section>
 

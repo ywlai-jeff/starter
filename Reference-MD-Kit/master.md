@@ -4,10 +4,14 @@
 
 ### Planned
 
-- P3: Add filters and deadline views (after agreeing on date-window boundaries).
+- No P3 development work remains planned.
 
 ### Completed
 
+- Sorted task rows alphabetically by owner, prioritizing the selected Team Member's tasks.
+- Added Maya and Jordan as selectable Team Member demo roles with access limited to tasks assigned to the selected person.
+- Added a large completion celebration block covering 70% of the screen, with congratulations, emoji, and a close control.
+- Added deadline views: Past is before today and excludes Done tasks; Current is today through 7 calendar days; Forward is more than 7 calendar days ahead.
 - Added `agents.md` with required agent rules and file paths.
 - Added `prd.md` with the product roadmap.
 - Added `task.md` with planned development tickets.

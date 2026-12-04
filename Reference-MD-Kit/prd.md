@@ -7,7 +7,7 @@ Harbor Lane is a one-page task management web app for project coordinators, team
 ## Users
 
 - Priya (Coordinator) creates, assigns, edits, and deletes tasks.
-- Leo (Team Member) renames tasks assigned to Leo and updates their status; Leo cannot add or delete tasks.
+- Leo, Maya, and Jordan (Team Members) can rename tasks assigned to the selected person and update their status; they cannot add or delete tasks.
 - Managers can manage all tasks, view team status, and identify overdue or attention-needed tasks.
 - These selectable roles are local demo views, not login or security controls.
 
@@ -41,10 +41,11 @@ Harbor Lane is a one-page task management web app for project coordinators, team
 3. Show past, current, and forward-looking deadline views.
 4. Show overall team progress and team status.
 5. Identify overdue and flagged tasks for managers.
+6. Sort tasks alphabetically by owner, showing the selected Team Member's own tasks first.
 
 ### Priority 4: Acceptance polish
 
-1. Verify Leo can rename assigned tasks and update their status, but cannot create or delete tasks or edit unassigned tasks.
+1. Verify Leo, Maya, and Jordan can rename tasks assigned to the selected person and update their status, but cannot create or delete tasks or edit unassigned tasks.
 2. Verify Priya and the Manager can create, edit, update, and delete all tasks.
 3. Verify all users can view overall team progress.
 4. Verify managers can identify overdue and flagged tasks.
