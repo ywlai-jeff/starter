@@ -186,6 +186,72 @@ function createStarterTasks() {
       comments: [],
       flagged: false,
       managerFeedback: ''
+    },
+    {
+      id: 'starter-task-seating',
+      title: 'Create sample seating plan',
+      owner: 'Sample Coordinator',
+      project: 'Harbor Lane Demo Event',
+      dueDate: dateAfterDays(5),
+      status: 'To do',
+      comments: [],
+      flagged: false,
+      managerFeedback: ''
+    },
+    {
+      id: 'starter-task-signs',
+      title: 'Design sample event signs',
+      owner: 'Sample Designer',
+      project: 'Harbor Lane Demo Event',
+      dueDate: dateAfterDays(8),
+      status: 'In progress',
+      comments: [],
+      flagged: false,
+      managerFeedback: ''
+    },
+    {
+      id: 'starter-task-schedule',
+      title: 'Confirm sample session schedule',
+      owner: 'Sample Team Member',
+      project: 'Summer Studio Meetup',
+      dueDate: dateAfterDays(12),
+      status: 'To do',
+      comments: [],
+      flagged: false,
+      managerFeedback: ''
+    },
+    {
+      id: 'starter-task-sponsor',
+      title: 'Prepare sample sponsor packet',
+      owner: 'Sample Coordinator',
+      project: 'Summer Studio Meetup',
+      dueDate: dateAfterDays(14),
+      status: 'In progress',
+      comments: [],
+      flagged: false,
+      managerFeedback: ''
+    },
+    {
+      id: 'starter-task-photos',
+      title: 'Photograph sample table display',
+      owner: 'Sample Designer',
+      project: 'Harbor Lane Demo Event',
+      dueDate: dateAfterDays(3),
+      status: 'Done',
+      comments: [],
+      flagged: false,
+      managerFeedback: ''
+    },
+    {
+      id: 'starter-task-follow-up',
+      title: 'Send sample follow-up message',
+      owner: 'Sample Team Member',
+      project: 'Summer Studio Meetup',
+      dueDate: dateAfterDays(15),
+      status: 'To do',
+      comments: [],
+      flagged: false,
+      managerFeedback: ''
     }
   ];
 }
@@ -235,8 +301,20 @@ function loadTasks() {
     if (!Array.isArray(parsedTasks)) {
       throw new Error('Saved task data has an unexpected format.');
     }
-    loadedTasks = parsedTasks.map(normalizeTask);
-    shouldSaveTasks = JSON.stringify(parsedTasks) !== JSON.stringify(loadedTasks);
+    const isOriginalStarterSet = parsedTasks.length === 2 &&
+      parsedTasks.every(function (task) {
+        return task && (
+          task.id === 'starter-task-venue-check' ||
+          task.id === 'starter-task-supplies'
+        );
+      });
+    if (isOriginalStarterSet) {
+      loadedTasks = createStarterTasks();
+      shouldSaveTasks = true;
+    } else {
+      loadedTasks = parsedTasks.map(normalizeTask);
+      shouldSaveTasks = JSON.stringify(parsedTasks) !== JSON.stringify(loadedTasks);
+    }
   }
 
   ownerOptions = loadOptionList(
