@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Harbor Lane Project Kanban</title>
+  <style>
+    :root {
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #18392c;
+      background: #e7f2e9;
+      --ink: #18392c;
+      --muted: #526b5c;
+      --line: #b7d1c0;
+      --panel: #fbfefb;
+      --green: #176b45;
+      --green-dark: #145b3d;
+      --blue: #2266aa;
+      --amber: #8a5700;
+      --red: #a8323c;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 24px;
+      padding: 22px 28px;
+      color: #fff;
+      background: var(--green-dark);
+    }
+    h1 { margin: 0; font-size: 26px; }
+    h2 { margin: 0; font-size: 18px; }
+    p { line-height: 1.45; }
+    .eyebrow { margin: 0 0 4px; color: #d8eddf; font-size: 13px; }
+    .subtitle { margin: 6px 0 0; color: #d8eddf; }
+    nav { display: flex; flex-wrap: wrap; gap: 8px; }
+    nav a {
+      display: inline-block;
+      padding: 7px 10px;
+      border: 1px solid #9fcdb1;
+      border-radius: 6px;
+      color: #fff;
+      text-decoration: none;
+    }
+    nav a:hover, nav a:focus { background: #10452e; }
+    main { max-width: 1500px; margin: 0 auto; padding: 20px 24px 40px; }
+    .notice, .summary-card, .lane {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+    .notice { margin-bottom: 14px; padding: 12px 16px; }
+    .notice p { margin: 4px 0; }
+    .notice strong { color: var(--green); }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .summary-card { padding: 10px 14px; }
+    .summary-card strong { display: block; font-size: 24px; }
+    .summary-card span { color: var(--muted); font-size: 13px; }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(240px, 1fr));
+      gap: 12px;
+      align-items: start;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+    .lane { min-height: 220px; padding: 12px; }
+    .lane-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 9px;
+      border-bottom: 2px solid var(--line);
+    }
+    .lane-count {
+      min-width: 28px;
+      padding: 2px 8px;
+      border-radius: 12px;
+      color: #fff;
+      background: var(--green);
+      font-size: 12px;
+      text-align: center;
+    }
+    .card {
+      margin: 0 0 10px;
+      padding: 11px;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--green);
+      border-radius: 6px;
+      background: #fff;
+    }
+    .card:last-child { margin-bottom: 0; }
+    .card h3 { margin: 8px 0 5px; font-size: 15px; }
+    .card p { margin: 5px 0; font-size: 13px; }
+    .card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .priority, .status, .tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .priority { color: #fff; background: var(--green); }
+    .priority.optional { background: var(--muted); }
+    .priority.ops { background: var(--blue); }
+    .status { color: var(--green-dark); background: #e2f2e7; }
+    .status.in-progress { color: var(--amber); background: #fff0c2; }
+    .status.planned { color: #315779; background: #e5f0fa; }
+    .status.blocked { color: #fff; background: var(--red); }
+    .tag { color: var(--muted); background: #edf2ee; }
+    .card a { color: var(--green); font-size: 12px; }
+    .empty { color: var(--muted); font-size: 13px; }
+    .board-note { margin: 14px 0 0; color: var(--muted); font-size: 13px; }
+    @media (max-width: 760px) {
+      header { flex-direction: column; padding: 18px; }
+      main { padding: 16px 14px 30px; }
+      .summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .board { grid-template-columns: repeat(4, minmax(260px, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <p class="eyebrow">Harbor Lane | project delivery</p>
+      <h1>Kanban Dashboard</h1>
+      <p class="subtitle">Development tickets, roadmap work, and delivery status.</p>
+    </div>
+    <nav aria-label="Project documents">
+      <a href="Reference-MD-Kit/prd.md">PRD</a>
+      <a href="Reference-MD-Kit/task.md">Tickets</a>
+      <a href="Reference-MD-Kit/bug.md">Bug log</a>
+      <a href="Reference-MD-Kit/master.md">Master list</a>
+      <a href="Reference-MD-Kit/agents.md">Agent rules</a>
+    </nav>
+  </header>
+  <main>
+    <section class="notice" aria-label="Board information">
+      <p><strong>Source of truth:</strong> the Markdown files linked above. This static board is synchronized with their priorities and statuses.</p>
+      <p>This board tracks project work only; it does not read or display tasks saved in the task tracker's browser storage.</p>
+      <p>Implementation and acceptance checks for the current MVP are complete. Filters and deadline views remain Planned.</p>
+    </section>
+
+    <section class="summary" aria-label="Ticket totals">
+      <div class="summary-card"><strong>5</strong><span>Planned, including optional backlog</span></div>
+      <div class="summary-card"><strong>0</strong><span>In Progress</span></div>
+      <div class="summary-card"><strong>18</strong><span>Done</span></div>
+      <div class="summary-card"><strong>0</strong><span>Blocked</span></div>
+    </section>
+
+    <div class="board" aria-label="Kanban board">
+      <section class="lane" aria-labelledby="planned-heading">
+        <div class="lane-heading">
+          <h2 id="planned-heading">Planned</h2>
+          <span class="lane-count">5</span>
+        </div>
+        <article class="card">
+          <div class="card-meta"><span class="priority">P3</span><span class="status planned">Planned</span></div>
+          <h3>Filters</h3>
+          <p>Filter by owner, project, status, due date, and flag; combine filters with search.</p>
+          <a href="Reference-MD-Kit/task.md">Ticket details</a>
+        </article>
+        <article class="card">
+          <div class="card-meta"><span class="priority">P3</span><span class="status planned">Planned</span></div>
+          <h3>Deadline views</h3>
+          <p>Show past, current, and forward-looking deadlines. Agree on the date windows before implementation.</p>
+          <a href="Reference-MD-Kit/task.md">Ticket details</a>
+        </article>
+        <article class="card">
+          <div class="card-meta"><span class="priority optional">Optional</span><span class="status planned">Planned</span><span class="tag">Not scheduled</span></div>
+          <h3>Completion congratulations</h3>
+          <p>Nice-to-have from the PRD; not part of the committed P0-P4 tickets.</p>
+          <a href="Reference-MD-Kit/prd.md">PRD</a>
+        </article>
+        <article class="card">
+          <div class="card-meta"><span class="priority optional">Optional</span><span class="status planned">Planned</span><span class="tag">Not scheduled</span></div>
+          <h3>Virtual cookie rewards</h3>
+          <p>Nice-to-have from the PRD; not part of the committed P0-P4 tickets.</p>
+          <a href="Reference-MD-Kit/prd.md">PRD</a>
+        </article>
+        <article class="card">
+          <div class="card-meta"><span class="priority optional">Optional</span><span class="status planned">Planned</span><span class="tag">Not scheduled</span></div>
+          <h3>User avatars</h3>
+          <p>Nice-to-have from the PRD; not part of the committed P0-P4 tickets.</p>
+          <a href="Reference-MD-Kit/prd.md">PRD</a>
+        </article>
+      </section>
+
+      <section class="lane" aria-labelledby="progress-heading">
+        <div class="lane-heading">
+          <h2 id="progress-heading">In Progress</h2>
+          <span class="lane-count">0</span>
+        </div>
+        <p class="empty">No tickets currently in progress.</p>
+      </section>
+
+      <section class="lane" aria-labelledby="done-heading">
+        <div class="lane-heading">
+          <h2 id="done-heading">Done</h2>
+          <span class="lane-count">18</span>
+        </div>
+        <article class="card"><div class="card-meta"><span class="priority">P0</span><span class="status">Done</span></div><h3>Application foundation</h3><p>Single-page shell and browser local storage.</p></article>
+        <article class="card"><div class="card-meta"><span class="priority">P0</span><span class="status">Done</span></div><h3>Task data model</h3><p>Store the required task fields, comments, flags, and feedback.</p></article>
+        <article class="card"><div class="card-meta"><span class="priority">P0</span><span class="status">Done</span></div><h3>Project groups and fictional starter data</h3><p>Persist reusable Owner/Project options; preserve saved tasks and empty lists.</p></article>
+        <article class="card"><div class="card-meta"><span class="priority">P0</span><span class="status">Done</span></div><h3>Status model update</h3><p>Use To do, In progress, and Done; migrate legacy statuses while preserving task data.</p></article>
+        <article class="card"><div class="card-meta"><span class="priority">P1</span><span class="status">Done</span></div><h3>Create, edit, and delete tasks</h3><p>Priya and the Manager can manage all tasks; deletion requires confirmation.</p></article>
+        <article class="card"><div class="card-meta"><span class="priority">P1</span><span class="status">Done</span></div><h3>Role-aware task access</h3><p>Leo can rename/update assigned tasks only; roles are demo views, not authentication.</p></article>
+        <article class="card"><div class="card-meta"><span class="priority">P1</span><span class="status">Done</span></div><h3>Task assignment</h3><p>Assign owners and project values.</p></article>
+        <article class="card"><div class="card-meta"><span class="priority">P1</span><span class="status">Done</span></div><h3>Due dates</h3><p>Require a due date for each task.</p></article>
+        <article class="card"><div class="card-meta"><span class="priority">P1</span><span class="status">Done</span></div><h3>Status and closure</h3><p>Update progress and mark completed tasks.</p></article>
+        <article class="card"><div class="card-meta"><span class="priority">P2</span><span class="status">Done</span></div><h3>Task comments</h3><p>Add general comments to tasks.</p></article>
+        <article class="card"><div class="card-meta"><span class="priority">P2</span><span class="status">Done</span></div><h3>Attention flagging</h3><p>Let Coordinators and Team Members flag tasks for Managers.</p></article>
+        <article class="card"><div class="card-meta"><span class="priority">P2</span><span class="status">Done</span></div><h3>Manager feedback</h3><p>Provide feedback on flagged tasks.</p></article>
+        <article class="card"><div class="card-meta"><span class="priority">P3</span><span class="status">Done</span></div><h3>Search</h3><p>Search by title, owner, project, due date, and status.</p></article>
+        <article class="card"><div class="card-meta"><span class="priority">P3</span><span class="status">Done</span></div><h3>Team overview</h3><p>Show To do, In progress, and Done counts to every demo role.</p></article>
+        <article class="card"><div class="card-meta"><span class="priority">P3</span><span class="status">Done</span></div><h3>Manager attention views</h3><p>Identify overdue tasks that are not Done and tasks flagged for attention.</p></article>
+        <article class="card"><div class="card-meta"><span class="priority">P4</span><span class="status">Done</span></div><h3>Acceptance verification</h3><p>Verify role permissions, team progress visibility, and Manager attention indicators.</p></article>
+        <article class="card"><div class="card-meta"><span class="priority">P4</span><span class="status">Done</span></div><h3>Dashboard theme cycle</h3><p>Cycle Green, Blue, and Red themes with an adjustable local interval.</p></article>
+        <article class="card"><div class="card-meta"><span class="priority ops">OPS</span><span class="status">Done</span></div><h3>Kanban dashboard and sync rule</h3><p>Maintain this static board alongside the Markdown roadmap and tickets.</p><a href="Reference-MD-Kit/agents.md">Agent sync rule</a></article>
+      </section>
+
+      <section class="lane" aria-labelledby="blocked-heading">
+        <div class="lane-heading">
+          <h2 id="blocked-heading">Blocked</h2>
+          <span class="lane-count">0</span>
+        </div>
+        <p class="empty">No blocked tickets.</p>
+      </section>
+    </div>
+    <p class="board-note">Update this static board alongside the Markdown source whenever project work, priority, or status changes.</p>
+  </main>
+</body>
+</html>

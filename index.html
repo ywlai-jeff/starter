@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Task Tracker</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <h1>Harbor Lane Task Tracker</h1>
+      <p class="note">Local prototype. This page runs on your computer only.</p>
+    </div>
+    <div class="theme-settings">
+      <label class="role-control" for="current-role">Demo role (not login)
+        <select id="current-role">
+          <option value="Coordinator" selected>Priya (Coordinator)</option>
+          <option value="Team Member">Leo (Team Member)</option>
+          <option value="Manager">Manager</option>
+        </select>
+      </label>
+      <div>
+        <p id="current-theme" class="theme-current">Current theme: Green</p>
+        <p id="theme-status" class="theme-status" role="status">Theme changes every 10 seconds.</p>
+      </div>
+      <form id="theme-form" class="theme-controls">
+        <label for="theme-interval">Switch interval (seconds)
+          <input id="theme-interval" name="interval" type="number" min="5" max="2147483" step="1" value="10" required>
+        </label>
+        <button type="submit">Apply interval</button>
+      </form>
+    </div>
+  </header>
+  <main>
+    <section class="panel">
+      <h2 id="task-form-heading">Add a task</h2>
+      <p id="status-line" role="status">Loading tasks…</p>
+      <form id="task-form">
+        <div class="grid">
+          <label for="task-title">Title
+            <input id="task-title" name="title" type="text" required>
+          </label>
+          <label for="task-owner">Owner
+            <input id="task-owner" name="owner" type="text" list="owner-options" required>
+            <datalist id="owner-options"></datalist>
+            <small>Choose an existing option or type a new owner.</small>
+          </label>
+          <label for="task-project">Project
+            <input id="task-project" name="project" type="text" list="project-options" required>
+            <datalist id="project-options"></datalist>
+            <small>Choose an existing option or type a new project.</small>
+          </label>
+          <label for="task-due-date">Due date
+            <input id="task-due-date" name="dueDate" type="date" required>
+          </label>
+          <label for="task-status">Status
+            <select id="task-status" name="status" required>
+              <option>To do</option>
+              <option>In progress</option>
+              <option>Done</option>
+            </select>
+          </label>
+        </div>
+        <div class="actions">
+          <button id="task-submit" type="submit">Add task</button>
+          <button id="cancel-edit" class="secondary" type="button" hidden>Cancel edit</button>
+        </div>
+      </form>
+    </section>
+    <section class="panel">
+      <h2>Tasks</h2>
+      <div class="filters">
+        <label for="task-search">Search tasks
+          <input id="task-search" type="search" autocomplete="off">
+        </label>
+      </div>
+      <section id="team-progress" class="team-progress" aria-labelledby="team-progress-heading">
+        <h3 id="team-progress-heading">Team progress</h3>
+        <div id="team-progress-items" class="progress-cards"></div>
+      </section>
+      <p id="empty-tasks" class="empty">No tasks yet.</p>
+      <p id="no-search-results" class="empty" hidden>No tasks match your search.</p>
+      <div class="table-wrap">
+        <table id="tasks-table" hidden>
+          <thead>
+            <tr>
+              <th scope="col">Title</th>
+              <th scope="col">Owner</th>
+              <th scope="col">Project</th>
+              <th scope="col">Due date</th>
+              <th scope="col">Status</th>
+              <th scope="col">Manager attention</th>
+              <th scope="col">Comments</th>
+              <th scope="col">Manager feedback</th>
+              <th scope="col">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="tasks-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
