@@ -62,6 +62,19 @@
             </select>
           </label>
         </div>
+        <section id="task-history" class="task-history" aria-labelledby="task-history-heading" hidden>
+          <h3 id="task-history-heading">Comments and feedback</h3>
+          <div class="task-history-columns">
+            <div>
+              <h4>Comments</h4>
+              <div id="edit-comments-history"></div>
+            </div>
+            <div>
+              <h4>Manager feedback</h4>
+              <div id="edit-feedback-history"></div>
+            </div>
+          </div>
+        </section>
         <div class="actions">
           <button id="task-submit" type="submit">Add task</button>
           <button id="cancel-edit" class="secondary" type="button" hidden>Cancel edit</button>
@@ -74,13 +87,48 @@
         <label for="task-search">Search tasks
           <input id="task-search" type="search" autocomplete="off">
         </label>
+        <label for="owner-filter">Owner
+          <select id="owner-filter">
+            <option value="">All owners</option>
+          </select>
+        </label>
+        <label for="project-filter">Project
+          <select id="project-filter">
+            <option value="">All projects</option>
+          </select>
+        </label>
+        <label for="status-filter">Status
+          <select id="status-filter">
+            <option value="">All statuses</option>
+            <option>To do</option>
+            <option>In progress</option>
+            <option>Done</option>
+          </select>
+        </label>
+        <label for="due-date-filter">Due date
+          <select id="due-date-filter">
+            <option value="">Any date</option>
+            <option value="overdue">Overdue</option>
+            <option value="today">Due today</option>
+            <option value="next-seven">Next 7 days</option>
+            <option value="later">Later than 7 days</option>
+          </select>
+        </label>
+        <label for="flag-filter">Attention
+          <select id="flag-filter">
+            <option value="">Any task</option>
+            <option value="flagged">Flagged</option>
+            <option value="not-flagged">Not flagged</option>
+          </select>
+        </label>
+        <button id="clear-filters" class="secondary" type="button">Clear filters</button>
       </div>
       <section id="team-progress" class="team-progress" aria-labelledby="team-progress-heading">
         <h3 id="team-progress-heading">Team progress</h3>
         <div id="team-progress-items" class="progress-cards"></div>
       </section>
       <p id="empty-tasks" class="empty">No tasks yet.</p>
-      <p id="no-search-results" class="empty" hidden>No tasks match your search.</p>
+      <p id="no-search-results" class="empty" hidden>No tasks match your search and filters.</p>
       <div class="table-wrap">
         <table id="tasks-table" hidden>
           <thead>
@@ -91,8 +139,7 @@
               <th scope="col">Due date</th>
               <th scope="col">Status</th>
               <th scope="col">Manager attention</th>
-              <th scope="col">Comments</th>
-              <th scope="col">Manager feedback</th>
+              <th scope="col">Discussion</th>
               <th scope="col">Actions</th>
             </tr>
           </thead>

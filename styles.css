@@ -29,7 +29,7 @@ h2 { font-size: 18px; margin: 24px 0 10px; }
 .theme-controls { display: flex; align-items: flex-end; gap: 8px; }
 .theme-controls label { color: var(--header-note); }
 .theme-controls input { width: 7rem; }
-main { max-width: 1100px; margin: 0 auto; padding: 0 24px 40px; }
+main { width: 100%; max-width: 1600px; margin: 0 auto; padding: 0 24px 40px; }
 .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 4px 18px 18px; margin-top: 20px; }
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 16px; }
 label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--muted); font-weight: 600; }
@@ -61,19 +61,40 @@ button.link.danger { color: var(--red); }
 .progress-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; }
 .progress-card strong { font-size: 20px; }
 .progress-card span { color: var(--muted); font-size: 13px; }
+.task-history { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
+.task-history h3 { margin: 0 0 10px; font-size: 15px; }
+.task-history h4 { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
+.task-history-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.task-history .task-comments { margin: 0 0 10px; }
 button.danger { color: var(--red); }
 .task-actions { white-space: nowrap; }
-.task-actions button + button { margin-left: 6px; }
+.task-actions button { padding: 8px 10px; white-space: nowrap; }
+.task-actions button + button { margin-left: 4px; }
 label.check { flex-direction: row; align-items: center; gap: 6px; min-width: 0; padding-bottom: 8px; }
-.comment-form, .feedback-form { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
-.comment-form textarea, .feedback-form textarea { width: 220px; max-width: 100%; min-height: 56px; resize: vertical; }
+.task-entry-form { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; width: 220px; max-width: 100%; }
+.task-entry-form textarea { width: 100%; min-height: 72px; resize: vertical; }
+.task-entry-form button { min-width: 120px; }
 .feedback-hint { margin: 0; color: var(--muted); font-size: 13px; }
-.saved-feedback { white-space: pre-wrap; overflow-wrap: anywhere; }
 .count { color: var(--muted); font-size: 13px; margin: 6px 0; }
-table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
-th { background: var(--table-head); font-size: 13px; color: var(--table-ink); }
-tr.done td:first-child { text-decoration: line-through; color: var(--muted); }
+#tasks-table { width: 100%; table-layout: fixed; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; }
+#tasks-table th, #tasks-table td { min-width: 0; text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+#tasks-table th { background: var(--table-head); font-size: 13px; color: var(--table-ink); }
+#tasks-table th:nth-child(1) { width: 14%; }
+#tasks-table th:nth-child(2) { width: 10%; }
+#tasks-table th:nth-child(3) { width: 12%; }
+#tasks-table th:nth-child(4) { width: 9%; }
+#tasks-table th:nth-child(5) { width: 8%; }
+#tasks-table th:nth-child(6) { width: 12%; }
+#tasks-table th:nth-child(7) { width: 26%; }
+#tasks-table th:nth-child(8) { width: 12%; }
+#tasks-table > tbody > tr.done > td:first-child { text-decoration: line-through; color: var(--muted); }
+.discussion-table { width: 100%; table-layout: fixed; border-collapse: collapse; border: 0; border-radius: 0; background: transparent; }
+.discussion-table th, .discussion-table td { width: 50%; padding: 7px; border: 1px solid var(--line); vertical-align: top; overflow-wrap: anywhere; }
+.discussion-table th { background: var(--table-head); font-size: 12px; color: var(--table-ink); }
+.discussion-table .task-comments { margin: 0 0 8px; padding-left: 18px; }
+.discussion-table .no-comments, .discussion-table .feedback-hint { margin: 0 0 8px; }
+.discussion-table .task-entry-form { width: 100%; }
+.discussion-table .task-entry-form button { min-width: 0; width: 100%; }
 .badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 7px; border-radius: 10px; margin-left: 6px; }
 .badge.attention { background: #fff1c2; color: #704d00; }
 .badge.overdue { background: #fde8e7; color: var(--red); }
@@ -83,11 +104,78 @@ tr.done td:first-child { text-decoration: line-through; color: var(--muted); }
 td select { padding: 4px 6px; }
 .empty { background: var(--panel); border: 1px dashed #b9c1cf; border-radius: 8px; padding: 18px; text-align: center; color: var(--muted); }
 .foot { margin-top: 28px; }
-.table-wrap { overflow-x: auto; }
+.table-wrap { overflow-x: visible; }
+@media (max-width: 1200px) {
+  .table-wrap { overflow: visible; }
+  #tasks-table { display: block; border: 0; background: transparent; overflow: visible; }
+  #tasks-table > thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+  #tasks-table > tbody { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  #tasks-table > tbody > tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 12px;
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--panel);
+  }
+  #tasks-table > tbody > tr > td { display: block; width: auto; min-width: 0; padding: 4px 0; border: 0; overflow-wrap: anywhere; }
+  #tasks-table > tbody > tr > td::before { display: block; margin-bottom: 3px; color: var(--muted); font-size: 11px; font-weight: 700; text-decoration: none; }
+  #tasks-table > tbody > tr > td:nth-of-type(1) { grid-column: 1 / -1; }
+  #tasks-table > tbody > tr > td:nth-of-type(1)::before { content: "Task"; }
+  #tasks-table > tbody > tr > td:nth-of-type(2)::before { content: "Owner"; }
+  #tasks-table > tbody > tr > td:nth-of-type(3)::before { content: "Project"; }
+  #tasks-table > tbody > tr > td:nth-of-type(4)::before { content: "Due date"; }
+  #tasks-table > tbody > tr > td:nth-of-type(5)::before { content: "Status"; }
+  #tasks-table > tbody > tr > td:nth-of-type(6)::before { content: "Manager attention"; }
+  #tasks-table > tbody > tr > td:nth-of-type(7),
+  #tasks-table > tbody > tr > td:nth-of-type(8) { grid-column: 1 / -1; }
+  #tasks-table > tbody > tr > td:nth-of-type(7)::before { content: "Discussion"; }
+  #tasks-table > tbody > tr > td:nth-of-type(8)::before { content: "Actions"; }
+  #tasks-table > tbody > tr > td select { width: 100%; max-width: 100%; }
+  #tasks-table > tbody > tr > td.task-actions { display: flex; flex-wrap: nowrap; gap: 4px; padding-top: 4px; }
+  #tasks-table > tbody > tr > td.task-actions button { flex: 0 0 auto; padding: 8px 10px; }
+  #tasks-table > tbody > tr > td.task-actions button + button { margin-left: 0; }
+  .discussion-table .task-entry-form button { min-width: 120px; width: auto; }
+}
 @media (max-width: 760px) {
   .top { align-items: flex-start; flex-direction: column; }
   .theme-settings { align-items: flex-start; flex-wrap: wrap; }
   .grid, .cards, .progress-cards { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .task-history-columns { grid-template-columns: minmax(0, 1fr); }
   .progress-row { grid-template-columns: 110px minmax(0, 1fr) 70px; }
-  table { font-size: 13px; }
+  #tasks-table { font-size: 13px; }
+}
+@media (max-width: 420px) {
+  #tasks-table > tbody > tr { grid-template-columns: minmax(0, 1fr); }
+  .discussion-table, .discussion-table tbody { display: block; }
+  .discussion-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+  .discussion-table tr { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .discussion-table td { display: block; width: 100%; }
+  .discussion-table td::before { display: block; margin-bottom: 3px; color: var(--muted); font-size: 11px; font-weight: 700; }
+  .discussion-table td:nth-child(1)::before { content: "Comments"; }
+  .discussion-table td:nth-child(2)::before { content: "Manager feedback"; }
+  .discussion-table .task-entry-form button { min-width: 120px; width: auto; }
 }

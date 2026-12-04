@@ -22,12 +22,21 @@ const taskForm = document.getElementById('task-form');
 const taskFormHeading = document.getElementById('task-form-heading');
 const taskSubmit = document.getElementById('task-submit');
 const cancelEdit = document.getElementById('cancel-edit');
+const taskHistory = document.getElementById('task-history');
+const editCommentsHistory = document.getElementById('edit-comments-history');
+const editFeedbackHistory = document.getElementById('edit-feedback-history');
 const statusLine = document.getElementById('status-line');
 const tasksTable = document.getElementById('tasks-table');
 const tasksBody = document.getElementById('tasks-body');
 const emptyTasks = document.getElementById('empty-tasks');
 const noSearchResults = document.getElementById('no-search-results');
 const taskSearch = document.getElementById('task-search');
+const ownerFilter = document.getElementById('owner-filter');
+const projectFilter = document.getElementById('project-filter');
+const statusFilter = document.getElementById('status-filter');
+const dueDateFilter = document.getElementById('due-date-filter');
+const flagFilter = document.getElementById('flag-filter');
+const clearFilters = document.getElementById('clear-filters');
 const ownerOptionsList = document.getElementById('owner-options');
 const projectOptionsList = document.getElementById('project-options');
 const teamProgressItems = document.getElementById('team-progress-items');
@@ -276,6 +285,28 @@ function renderOptionList(listElement, options) {
 function renderTaskOptions() {
   renderOptionList(ownerOptionsList, ownerOptions);
   renderOptionList(projectOptionsList, projectGroups);
+  updateFilterOptions(ownerFilter, ownerOptions, 'All owners');
+  updateFilterOptions(projectFilter, projectGroups, 'All projects');
+}
+
+function updateFilterOptions(select, values, allLabel) {
+  const selectedValue = select.value;
+  select.replaceChildren();
+  const allOption = document.createElement('option');
+  allOption.value = '';
+  allOption.textContent = allLabel;
+  select.appendChild(allOption);
+  values.slice().sort(function (a, b) {
+    return a.localeCompare(b);
+  }).forEach(function (value) {
+    const option = document.createElement('option');
+    option.value = value;
+    option.textContent = value;
+    select.appendChild(option);
+  });
+  if (values.includes(selectedValue)) {
+    select.value = selectedValue;
+  }
 }
 
 function isAssignedToLeo(task) {
@@ -294,12 +325,34 @@ function canDeleteTasks() {
   return currentRole !== 'Team Member';
 }
 
+function renderHistory(container, messages, emptyMessage) {
+  container.replaceChildren();
+  if (messages.length > 0) {
+    container.appendChild(createMessageList(messages));
+    return;
+  }
+
+  const emptyHistory = document.createElement('p');
+  emptyHistory.className = 'feedback-hint';
+  emptyHistory.textContent = emptyMessage;
+  container.appendChild(emptyHistory);
+}
+
 function updateTaskFormAccess() {
   const isTeamMember = currentRole === 'Team Member';
   const selectedTask = Array.isArray(tasks)
     ? tasks.find(function (task) { return task.id === editingTaskId; })
     : null;
   const canEditForm = !isTeamMember || (selectedTask && isAssignedToLeo(selectedTask));
+  taskHistory.hidden = !selectedTask;
+  if (selectedTask) {
+    renderHistory(editCommentsHistory, selectedTask.comments, 'No comments yet.');
+    renderHistory(
+      editFeedbackHistory,
+      selectedTask.managerFeedback ? [selectedTask.managerFeedback] : [],
+      'No manager feedback yet.'
+    );
+  }
   taskForm.elements.namedItem('title').disabled = !canEditForm;
   taskForm.elements.namedItem('owner').disabled = isTeamMember;
   taskForm.elements.namedItem('project').disabled = isTeamMember;
@@ -339,6 +392,17 @@ function renderTeamProgress(tasks) {
   });
 }
 
+function createMessageList(messages) {
+  const list = document.createElement('ul');
+  list.className = 'task-comments';
+  messages.forEach(function (message) {
+    const item = document.createElement('li');
+    item.textContent = message;
+    list.appendChild(item);
+  });
+  return list;
+}
+
 function isOverdue(task) {
   return task.status !== 'Done' && task.dueDate < dateAfterDays(0);
 }
@@ -352,8 +416,13 @@ function addCell(row, value) {
 function renderTasks(tasks) {
   tasksBody.replaceChildren();
   const searchQuery = taskSearch.value.trim().toLowerCase();
+  const selectedOwner = ownerFilter.value;
+  const selectedProject = projectFilter.value;
+  const selectedStatus = statusFilter.value;
+  const selectedDueDate = dueDateFilter.value;
+  const selectedFlag = flagFilter.value;
   const visibleTasks = tasks.filter(function (task) {
-    return [
+    const matchesSearch = [
       task.title,
       task.owner,
       task.project,
@@ -362,6 +431,23 @@ function renderTasks(tasks) {
     ].some(function (value) {
       return value.toLowerCase().includes(searchQuery);
     });
+    const matchesOwner = !selectedOwner ||
+      task.owner.toLowerCase() === selectedOwner.toLowerCase();
+    const matchesProject = !selectedProject ||
+      task.project.toLowerCase() === selectedProject.toLowerCase();
+    const matchesStatus = !selectedStatus || task.status === selectedStatus;
+    const matchesFlag = !selectedFlag ||
+      (selectedFlag === 'flagged' && task.flagged) ||
+      (selectedFlag === 'not-flagged' && !task.flagged);
+    const today = dateAfterDays(0);
+    const nextSevenDays = dateAfterDays(7);
+    const matchesDueDate = !selectedDueDate ||
+      (selectedDueDate === 'overdue' && task.status !== 'Done' && task.dueDate < today) ||
+      (selectedDueDate === 'today' && task.dueDate === today) ||
+      (selectedDueDate === 'next-seven' && task.dueDate >= today && task.dueDate <= nextSevenDays) ||
+      (selectedDueDate === 'later' && task.dueDate > nextSevenDays);
+    return matchesSearch && matchesOwner && matchesProject &&
+      matchesStatus && matchesDueDate && matchesFlag;
   });
   visibleTasks.forEach(function (task) {
     const row = document.createElement('tr');
@@ -426,14 +512,7 @@ function renderTasks(tasks) {
 
     const commentsCell = document.createElement('td');
     if (task.comments.length > 0) {
-      const commentList = document.createElement('ul');
-      commentList.className = 'task-comments';
-      task.comments.forEach(function (comment) {
-        const commentItem = document.createElement('li');
-        commentItem.textContent = comment;
-        commentList.appendChild(commentItem);
-      });
-      commentsCell.appendChild(commentList);
+      commentsCell.appendChild(createMessageList(task.comments));
     } else {
       const noComments = document.createElement('p');
       noComments.className = 'no-comments';
@@ -443,7 +522,7 @@ function renderTasks(tasks) {
 
     if (canManage) {
       const commentForm = document.createElement('form');
-      commentForm.className = 'comment-form';
+      commentForm.className = 'comment-form task-entry-form';
       commentForm.dataset.taskId = task.id;
       const commentInput = document.createElement('textarea');
       commentInput.rows = 2;
@@ -457,18 +536,19 @@ function renderTasks(tasks) {
       commentForm.appendChild(commentButton);
       commentsCell.appendChild(commentForm);
     }
-    row.appendChild(commentsCell);
-
     const feedbackCell = document.createElement('td');
     if (currentRole === 'Manager' && task.flagged) {
+      if (task.managerFeedback) {
+        feedbackCell.appendChild(createMessageList([task.managerFeedback]));
+      }
+
       const feedbackForm = document.createElement('form');
-      feedbackForm.className = 'feedback-form';
+      feedbackForm.className = 'feedback-form task-entry-form';
       feedbackForm.dataset.taskId = task.id;
       const feedbackInput = document.createElement('textarea');
       feedbackInput.rows = 2;
       feedbackInput.required = true;
-      feedbackInput.value = task.managerFeedback;
-      feedbackInput.setAttribute('aria-label', 'Manager feedback for ' + task.title);
+      feedbackInput.setAttribute('aria-label', 'New manager feedback for ' + task.title);
       const feedbackButton = document.createElement('button');
       feedbackButton.type = 'submit';
       feedbackButton.className = 'secondary';
@@ -476,26 +556,54 @@ function renderTasks(tasks) {
       feedbackForm.appendChild(feedbackInput);
       feedbackForm.appendChild(feedbackButton);
       feedbackCell.appendChild(feedbackForm);
-    } else if (currentRole === 'Manager') {
-      if (task.managerFeedback) {
-        const savedFeedback = document.createElement('p');
-        savedFeedback.className = 'saved-feedback';
-        savedFeedback.textContent = task.managerFeedback;
-        feedbackCell.appendChild(savedFeedback);
-      }
+    } else if (task.managerFeedback) {
+      feedbackCell.appendChild(createMessageList([task.managerFeedback]));
       const feedbackHint = document.createElement('p');
       feedbackHint.className = 'feedback-hint';
-      feedbackHint.textContent = task.managerFeedback
+      feedbackHint.textContent = currentRole === 'Manager'
         ? 'Task is not currently flagged; saved feedback is read-only.'
-        : 'Flag this task to request manager feedback.';
+        : 'Read-only Manager feedback.';
       feedbackCell.appendChild(feedbackHint);
     } else {
-      const managerOnly = document.createElement('p');
-      managerOnly.className = 'feedback-hint';
-      managerOnly.textContent = 'Visible in Manager demo role.';
-      feedbackCell.appendChild(managerOnly);
+      const feedbackHint = document.createElement('p');
+      feedbackHint.className = 'feedback-hint';
+      feedbackHint.textContent = currentRole === 'Manager'
+        ? 'Flag this task to request manager feedback.'
+        : 'No manager feedback yet.';
+      feedbackCell.appendChild(feedbackHint);
     }
-    row.appendChild(feedbackCell);
+    const discussionCell = document.createElement('td');
+    discussionCell.className = 'discussion-cell';
+    const discussionTable = document.createElement('table');
+    discussionTable.className = 'discussion-table';
+    const discussionColumns = document.createElement('colgroup');
+    const commentsColumn = document.createElement('col');
+    const feedbackColumn = document.createElement('col');
+    commentsColumn.style.width = '50%';
+    feedbackColumn.style.width = '50%';
+    discussionColumns.appendChild(commentsColumn);
+    discussionColumns.appendChild(feedbackColumn);
+    const discussionHead = document.createElement('thead');
+    const discussionHeaderRow = document.createElement('tr');
+    const commentsHeading = document.createElement('th');
+    commentsHeading.scope = 'col';
+    commentsHeading.textContent = 'Comments';
+    const feedbackHeading = document.createElement('th');
+    feedbackHeading.scope = 'col';
+    feedbackHeading.textContent = 'Manager feedback';
+    discussionHeaderRow.appendChild(commentsHeading);
+    discussionHeaderRow.appendChild(feedbackHeading);
+    discussionHead.appendChild(discussionHeaderRow);
+    const discussionBody = document.createElement('tbody');
+    const discussionRow = document.createElement('tr');
+    discussionRow.appendChild(commentsCell);
+    discussionRow.appendChild(feedbackCell);
+    discussionBody.appendChild(discussionRow);
+    discussionTable.appendChild(discussionColumns);
+    discussionTable.appendChild(discussionHead);
+    discussionTable.appendChild(discussionBody);
+    discussionCell.appendChild(discussionTable);
+    row.appendChild(discussionCell);
 
     const actionsCell = document.createElement('td');
     actionsCell.className = 'task-actions';
@@ -552,6 +660,26 @@ try {
 }
 
 taskSearch.addEventListener('input', function () {
+  if (Array.isArray(tasks)) {
+    renderTasks(tasks);
+  }
+});
+
+[ownerFilter, projectFilter, statusFilter, dueDateFilter, flagFilter].forEach(function (control) {
+  control.addEventListener('change', function () {
+    if (Array.isArray(tasks)) {
+      renderTasks(tasks);
+    }
+  });
+});
+
+clearFilters.addEventListener('click', function () {
+  taskSearch.value = '';
+  ownerFilter.value = '';
+  projectFilter.value = '';
+  statusFilter.value = '';
+  dueDateFilter.value = '';
+  flagFilter.value = '';
   if (Array.isArray(tasks)) {
     renderTasks(tasks);
   }
@@ -732,6 +860,7 @@ tasksBody.addEventListener('submit', function (event) {
     saveTasks(nextTasks);
     tasks = nextTasks;
     renderTasks(tasks);
+    updateTaskFormAccess();
     statusLine.textContent = 'Comment added and saved in this browser.';
   } catch (error) {
     statusLine.textContent = 'Unable to save the comment: ' + error.message;
@@ -776,6 +905,7 @@ tasksBody.addEventListener('submit', function (event) {
     saveTasks(nextTasks);
     tasks = nextTasks;
     renderTasks(tasks);
+    updateTaskFormAccess();
     statusLine.textContent = 'Manager feedback saved in this browser.';
   } catch (error) {
     statusLine.textContent = 'Unable to save manager feedback: ' + error.message;

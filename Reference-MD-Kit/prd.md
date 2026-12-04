@@ -29,10 +29,10 @@ Harbor Lane is a one-page task management web app for project coordinators, team
 
 ### Priority 2: Collaboration
 
-1. Add general comments to every task.
+1. Add general comments to every task and show saved comments in its edit-task panel.
 2. Provide a local demo role selector for Coordinator, Team Member, and Manager views; it is not authentication.
 3. Allow coordinators and team members to flag tasks requiring management attention, and let managers view flagged status.
-4. Allow managers to provide feedback on flagged tasks.
+4. Allow managers to provide feedback on flagged tasks; show saved feedback as a bullet above the blank Manager composer, in the edit-task panel, and to Coordinators and Team Members without edit controls. Keep one current feedback value per task.
 
 ### Priority 3: Search and views
 
@@ -49,6 +49,7 @@ Harbor Lane is a one-page task management web app for project coordinators, team
 3. Verify all users can view overall team progress.
 4. Verify managers can identify overdue and flagged tasks.
 5. Rotate the dashboard theme through Green, Blue, and Red every 10 seconds by default, with a locally saved interval setting.
+6. Use a flexible main container up to 1600px to keep the task list readable and inside its panel; group Comments and Manager feedback in a responsive Discussion mini-table; keep row action buttons on one line.
 
 ### Nice-to-have features
 

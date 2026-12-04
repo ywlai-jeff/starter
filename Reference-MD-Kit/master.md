@@ -25,5 +25,9 @@
 - Migrated legacy task statuses to To do, In progress, and Done while preserving task data.
 - Added confirmed task deletion and completed Coordinator, Team Member, and Manager role controls.
 - Added team progress counts and Manager overdue/flagged indicators.
+- Aligned comment and Manager feedback composer sizing, spacing, and button presentation.
+- Made saved Manager feedback a comment-style bullet above the blank Manager composer and readable by Coordinators and Team Members without edit controls.
+- Added saved comment and Manager feedback history to the edit-task panel as read-only content.
+- Made the main container expand up to 1600px; kept the task list within its panel, grouped Comments and Manager feedback in a responsive mini-table, and kept row action buttons on one line.
 - Verified task CRUD, role restrictions, status migration, team progress, and Manager attention behavior using fictional browser test data.
 - Added the static project Kanban dashboard and its Markdown synchronization rule.
